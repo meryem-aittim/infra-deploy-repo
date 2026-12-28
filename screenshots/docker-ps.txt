@@ -1,0 +1,5 @@
+﻿NAMES         IMAGE                        STATUS              PORTS
+postgres-db   postgres:15-alpine           Up About a minute   5432/tcp
+frontend      meryemaitt/frontend:latest   Up 4 minutes        0.0.0.0:8081->80/tcp, [::]:8081->80/tcp
+backend       meryemaitt/backend:latest    Up 4 minutes        0.0.0.0:8082->8080/tcp, [::]:8082->8080/tcp
+jenkins       myjenkins                    Up About an hour    0.0.0.0:8080->8080/tcp, [::]:8080->8080/tcp, 0.0.0.0:50000->50000/tcp, [::]:50000->50000/tcp

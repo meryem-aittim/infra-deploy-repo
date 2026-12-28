@@ -1,0 +1,9 @@
+﻿IMAGE                                   ID             DISK USAGE   CONTENT SIZE   EXTRA
+meryemaitt/backend:build-check          2343285d6fcf        682MB          212MB        
+meryemaitt/backend:latest               3b1b5ee204be        427MB          110MB   U    
+meryemaitt/backend:main-084d8c5b5e66    b4bd31bd0836        263MB         81.6MB        
+meryemaitt/backend:main-c27104049e5f    3b1b5ee204be        427MB          110MB   U    
+meryemaitt/backend:main-c9a89c8eb9be    19f175820bcc        424MB          121MB        
+meryemaitt/backend:v1                   b75b806d5639        427MB          110MB        
+meryemaitt/frontend:latest              53e65badfba4       73.6MB           21MB   U    
+meryemaitt/frontend:main-a7c4c8d272de   53e65badfba4       73.6MB           21MB   U    
