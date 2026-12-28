@@ -12,23 +12,7 @@ Réalisé par : **Meryem Ait** · Docker Hub : `meryemaitt` · GitHub : `meryem-
 - Synchroniser les pipelines (Jenkins)
 - Déployer l'ensemble de manière cohérente (Docker Compose)
 
-## 2. Architecture : un pipeline par dépôt + registry Docker Hub
-
-```mermaid
-flowchart LR
-    A[frontend-repo] -->|Jenkins: build + push| H[(Docker Hub)]
-    B[backend-repo] -->|Jenkins: mvn verify + build + push| H
-    H -->|docker compose pull| C[infra-deploy-repo]
-    C -->|docker compose up -d| D[frontend :8081 / backend :8082 / postgres]
-```
-
-| Dépôt | Contenu | Image produite |
-|---|---|---|
-| [backend-repo](https://github.com/meryem-aittim/backend-repo) | Projet Maven (Java), `Dockerfile` multi-stage, `Jenkinsfile` | `meryemaitt/backend` |
-| [frontend-repo](https://github.com/meryem-aittim/frontend-repo) | Page HTML + Nginx (reverse-proxy `/api`), `Dockerfile`, `Jenkinsfile` | `meryemaitt/frontend` |
-| [infra-deploy-repo](https://github.com/meryem-aittim/infra-deploy-repo) | `docker-compose.yml`, `Jenkinsfile` (pull + `docker compose up -d`) | — |
-
-## 3. Pré-requis
+## 2. Pré-requis
 
 - Compte Docker Hub `meryemaitt` + repositories `backend` et `frontend`
 - Access Token Docker Hub enregistré dans Jenkins (credential ID : `dockerhub-creds`)
@@ -39,7 +23,7 @@ flowchart LR
     -v /var/run/docker.sock:/var/run/docker.sock myjenkins
   ```
 
-## 4. Dockerfile (backend Maven, multi-stage)
+## 3. Dockerfile (backend Maven, multi-stage)
 
 ```dockerfile
 # Stage 1 : Build Maven
@@ -60,7 +44,7 @@ EXPOSE 8080
 ENTRYPOINT ["java", "-jar", "app.jar"]
 ```
 
-## 5. Pipeline Jenkins (Build + Push)
+## 4. Pipeline Jenkins (Build + Push)
 
 Étapes du `Jenkinsfile` backend / frontend :
 
@@ -73,7 +57,7 @@ ENTRYPOINT ["java", "-jar", "app.jar"]
 
 Le tag est versionné automatiquement : `main-<12 premiers caractères du commit>` (ex. `meryemaitt/backend:main-c27104049e5f`).
 
-## 6. Déploiement (infra-deploy-repo)
+## 5. Déploiement (infra-deploy-repo)
 
 ```yaml
 services:
@@ -96,27 +80,27 @@ Le `Jenkinsfile` d'infra exécute : `docker login` → `docker compose pull` →
 
 ---
 
-## 7. Résultats (captures d'écran)
+## 6. Résultats (captures d'écran)
 
-### 7.1 Pipeline frontend – SUCCESS
+### 6.1 Pipeline frontend – SUCCESS
 ![frontend-pipeline](screenshots/01-frontend-pipeline.png)
 
-### 7.2 Pipeline backend – Build Maven + Docker
+### 6.2 Pipeline backend – Build Maven + Docker
 ![backend-pipeline](screenshots/02-backend-pipeline.png)
 
-### 7.3 Pipeline backend – Push vers Docker Hub
+### 6.3 Pipeline backend – Push vers Docker Hub
 ![backend-push](screenshots/03-backend-push.png)
 
-### 7.4 Pipeline infra-deploy – Déploiement global
+### 6.4 Pipeline infra-deploy – Déploiement global
 ![infra-deploy](screenshots/04-infra-deploy.png)
 
-### 7.5 Tableau de bord Jenkins – les 3 pipelines au vert
+### 6.5 Tableau de bord Jenkins – les 3 pipelines au vert
 ![jenkins-dashboard](screenshots/05-jenkins-dashboard.png)
 
-### 7.6 Application déployée (http://localhost:8081) – Backend CONNECTÉ (UP)
+### 6.6 Application déployée (http://localhost:8081) – Backend CONNECTÉ (UP)
 ![application](screenshots/06-application.png)
 
-### 7.7 Conteneurs en cours d'exécution (`docker ps`)
+### 6.7 Conteneurs en cours d'exécution (`docker ps`)
 ```text
 NAMES         IMAGE                        STATUS              PORTS
 postgres-db   postgres:15-alpine           Up About a minute   5432/tcp
@@ -125,7 +109,7 @@ backend       meryemaitt/backend:latest    Up 4 minutes        0.0.0.0:8082->808
 jenkins       myjenkins                    Up About an hour    0.0.0.0:8080->8080/tcp
 ```
 
-### 7.8 Images versionnées (`docker images meryemaitt/*`)
+### 6.8 Images versionnées (`docker images meryemaitt/*`)
 ```text
 IMAGE                                   ID             DISK USAGE
 meryemaitt/backend:latest               3b1b5ee204be   427MB
@@ -136,7 +120,7 @@ meryemaitt/frontend:main-a7c4c8d272de   53e65badfba4   73.6MB
 
 ---
 
-## 8. Problèmes rencontrés et solutions
+## 7. Problèmes rencontrés et solutions
 
 | Problème | Cause | Solution |
 |---|---|---|
@@ -146,6 +130,6 @@ meryemaitt/frontend:main-a7c4c8d272de   53e65badfba4   73.6MB
 | Conflit de port 8080 | Jenkins utilise déjà 8080 | Backend exposé sur `8082` |
 | `exec format error` sur postgres | Image corrompue (disque plein) | Passage à `postgres:15-alpine` |
 
-## 9. Conclusion
+## 8. Conclusion
 
 Chaque dépôt possède son propre pipeline qui produit une image Docker versionnée publiée sur Docker Hub. Le dépôt `infra-deploy-repo` récupère les dernières images (`latest`) et déploie toute la stack de manière cohérente avec `docker compose up -d`.
